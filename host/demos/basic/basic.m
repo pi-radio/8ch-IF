@@ -2,7 +2,7 @@
 addpath('../../');
 
 % Parameters
-ip = "10.1.1.43";	% IP Address
+ip = "192.168.137.44";	% IP Address
 isDebug = false;		% print debug messages
 
 % Create a Fully Digital SDR
@@ -10,7 +10,7 @@ sdr0 = piradio.sdr.FullyDigital('ip', ip, 'isDebug', isDebug, ...
     'figNum', 100, 'name', 'v3-revB-0001');
 
 % Configure the RFSoC. Use the file corresponding to the desired frequency
-sdr0.fpga.configure('../../config/rfsoc_55ghz.cfg');
+sdr0.fpga.configure('../../config/rfsoc.cfg');
 
 %% Configure the LO, LTC5594, and HMC630x chips
 
@@ -22,8 +22,8 @@ sdr0.lo.configure('../../config/lmx_hedy_lamarr_55ghz.txt');
 % A channel ID of 10 refers to "all channels".
 % Otherwise channels are numbered 1 through 8.
 
-txChId = 8;
-rxChId = 8;
+txChId = 1;
+rxChId = 1;
 
 % Power down all the LTC5594 chips
 sdr0.ltc.configure(10, '../../config/ltc5594_pdn.txt');
@@ -43,17 +43,16 @@ sdr0.rffeRx.configure(rxChId, '../../config/hmc6301_registers.txt');
 sdr0.set_switches('off');
 
  %% Simple TX and RX test with a single channel
-
+txChId = 1;
 clc;
 nFFT = 1024;	% number of FFT points
-txPower = 3000; % Do not exceed 30000
+txPower = 30000; % Do not exceed 30000
 scMin = 100;
 scMax = 100;
 constellation = [1+1j 1-1j -1+1j -1-1j];
 
 txtd = zeros(nFFT, sdr0.nch);       
-txfd = zeros(nFFT, ...
-    sdr0.nch);
+txfd = zeros(nFFT, sdr0.nch);
 
 for scIndex = scMin:scMax
     if scIndex == 0
@@ -70,13 +69,14 @@ txtd(:, txChId) = txPower*txtd(:, txChId)./max(abs(txtd(:, txChId)));
 % Send the data to the DACs
 sdr0.send(txtd);
 
-% Receive data
-nskip = 1024*3;	% skip ADC data
-nbatch = 100;	% num of batches
+%% Receive data
+nFFT = 1024;
+nskip = nFFT*3;	% skip ADC data
+nbatch = 10;	% num of batches
 
-rxtd = sdr0.recv(nFFT, nskip, nbatch);
+rxtd = sdr0.recv(nFFT, nskip, nbatch, 1);
 
-% Channel Sounder
+%% Channel Sounder
 
 rxtd = sdr0.recv(nFFT, nskip, nbatch);
 rxtd = rxtd(:, 1, rxChId);

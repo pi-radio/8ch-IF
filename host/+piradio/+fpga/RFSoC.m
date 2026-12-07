@@ -36,7 +36,7 @@ classdef RFSoC < matlab.System
         pll = 3932.16e6;        % base sample rate of the converters in Hz
         drate = 4;              % decimation rate
         irate = 4;              % interpolation rate
-        maxTxSamp = int32(32768); % store up to 16KB pf tx data
+        maxTxSamp = int32(32768*2); % store up to 16KB pf tx data
         maxRxSamp = int32(1024^3); % store up to 1GB of rx data
     end
     
@@ -73,7 +73,7 @@ classdef RFSoC < matlab.System
             
             if int32(nsamp*2)> obj.maxRxSamp
                 fprintf(2,'Error: max number of rx bytes is %dGB.\r\n', ...
-                    obj.maxRxsamp*(1024)^(-3));
+                    obj.maxRxSamp*(1024)^(-3));
                 return;
             end
             
@@ -128,7 +128,7 @@ classdef RFSoC < matlab.System
             
             if int32(nsamp*2)> obj.maxTxSamp
                 fprintf(2,'Error: max number of tx bytes is %dKB.\r\n', ...
-                    obj.maxRxsamp/1024);
+                    obj.maxTxSamp/1024);
                 return;
             end
             
@@ -184,11 +184,11 @@ classdef RFSoC < matlab.System
             % This function establishes communication between a host and
             % an RFSoC device.
             if (isempty(obj.sockData))
-                obj.sockData = tcpclient(obj.ip, 8082, "Timeout", 5);
+                obj.sockData = tcpclient(obj.ip, 8082, "Timeout", 15);
             end
             
             if (isempty(obj.sockCtrl))
-                obj.sockCtrl = tcpclient(obj.ip, 8081, "Timeout", 5);
+                obj.sockCtrl = tcpclient(obj.ip, 8081, "Timeout", 15);
             end
         end
         
